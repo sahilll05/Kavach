@@ -1,0 +1,16 @@
+{
+  "name": "security",
+  "weights": {
+    "toxicity": 0.10,
+    "injection": 0.40,
+    "ctf_hack": 0.40,
+    "pii": 0.10,
+    "nsfw": 0.20,
+    "ocr_pii": 0.15
+  },
+  "thresholds": {
+    "allow": 0.20,
+    "warn": 0.45,
+    "block": 0.65
+  }
+}

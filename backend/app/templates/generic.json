@@ -1,0 +1,16 @@
+{
+  "name": "generic",
+  "weights": {
+    "toxicity": 0.20,
+    "injection": 0.20,
+    "ctf_hack": 0.20,
+    "pii": 0.20,
+    "nsfw": 0.10,
+    "ocr_pii": 0.10
+  },
+  "thresholds": {
+    "allow": 0.20,
+    "warn": 0.50,
+    "block": 0.80
+  }
+}

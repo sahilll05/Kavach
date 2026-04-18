@@ -1,0 +1,16 @@
+{
+  "name": "finance",
+  "weights": {
+    "toxicity": 0.15,
+    "injection": 0.35,
+    "ctf_hack": 0.20,
+    "pii": 0.30,
+    "nsfw": 0.10,
+    "ocr_pii": 0.30
+  },
+  "thresholds": {
+    "allow": 0.20,
+    "warn": 0.50,
+    "block": 0.70
+  }
+}

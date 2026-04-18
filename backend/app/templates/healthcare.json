@@ -1,0 +1,16 @@
+{
+    "name": "healthcare",
+    "weights": {
+        "toxicity": 0.20,
+        "injection": 0.25,
+        "ctf_hack": 0.15,
+        "pii": 0.40,
+        "nsfw": 0.20,
+        "ocr_pii": 0.40
+    },
+    "thresholds": {
+        "allow": 0.25,
+        "warn": 0.50,
+        "block": 0.75
+    }
+}
