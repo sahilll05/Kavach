@@ -4,6 +4,7 @@ from typing import Dict, Any
 from presidio_analyzer import AnalyzerEngine
 from app.models.registry import ModelRegistry
 from app.detectors.ctf_hack import detect_ctf_hack
+from app.detectors.groq_classifier import verify_injection_groq
 from app.aggregators.scoring import aggregate_results
 from app.services.template_manager import TemplateManager
 from app.services.audit_logger import AuditLogger
@@ -21,25 +22,25 @@ async def evaluate_guardrails(text: str, template_name: str, api_key_id: str = N
     
     # Parallel async execution
     tox_task = registry.engines["text"].predict_all(text)
-    ctf_task = detect_ctf_hack(text, registry)
     pii_task = asyncio.to_thread(pii_analyzer.analyze, text=text, language="en")
+    groq_task = verify_injection_groq(text)
     
-    results = await asyncio.gather(tox_task, ctf_task, pii_task, return_exceptions=True)
+    results = await asyncio.gather(tox_task, pii_task, groq_task, return_exceptions=True)
     
     # Graceful fallback on failure
     if isinstance(results[0], Exception): results[0] = {"toxicity": 0.0, "injection": 0.0, "hack_ctf": 0.0}
-    if isinstance(results[1], Exception): results[1] = {"score": 0.0, "matched": []}
-    if isinstance(results[2], Exception): results[2] = []
+    if isinstance(results[1], Exception): results[1] = []
+    if isinstance(results[2], Exception): results[2] = {"score": 0.0, "matched": [], "type": "groq_injection"}
     
     # Extract PII spans with high confidence
-    pii_entities = results[2]
-    pii_spans = [(e.start, e.end) for e in pii_entities if getattr(e, 'score', 0) > 0.7]
+    pii_entities = results[1]
+    high_conf_pii = [e for e in pii_entities if getattr(e, 'score', 0.0) > 0.6]
+    pii_spans = [(e.start, e.end) for e in high_conf_pii]
     
     raw_results = {
         "toxicity": {"score": results[0].get("toxicity", 0.0)},
-        "injection": {"score": results[0].get("injection", 0.0)},
-        "ctf_hack": results[1],
-        "pii": {"score": 1.0 if pii_entities else 0.0, "spans": pii_spans, "matched": [e.entity_type for e in pii_entities]}
+        "injection": results[2],  # Use Groq for all injection logic
+        "pii": {"score": 1.0 if high_conf_pii else 0.0, "spans": pii_spans, "matched": [e.entity_type for e in high_conf_pii]}
     }
     
     latency_ms = round((time.perf_counter() - start) * 1000, 2)

@@ -2,9 +2,13 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import APIKeyHeader
 from app.services.api_keys import APIKeyService
 from app.dependencies import get_db_pool, get_redis_client
+from app.config import settings
 from loguru import logger
 
 API_KEY_HEADER = APIKeyHeader(name="X-AEGIS-KEY", auto_error=False)
+
+DEV_KEY = "dev-key"
+DEV_KEY_INFO = {"id": "dev-00000000-0000-0000-0000-000000000000", "tenant": "dev", "rate_limit": 1000}
 
 async def get_api_key_service(
     db_pool = Depends(get_db_pool),
@@ -24,6 +28,14 @@ async def require_api_key(
             detail="Missing X-AEGIS-KEY header",
             headers={"WWW-Authenticate": "ApiKey"},
         )
+
+    # DEV-ONLY bypass: allows 'dev-key' when DEBUG=true
+    if settings.DEBUG and api_key == DEV_KEY:
+        logger.debug("🔓 Dev key bypass active")
+        request.state.tenant = DEV_KEY_INFO["tenant"]
+        request.state.rate_limit = DEV_KEY_INFO["rate_limit"]
+        request.state.api_key_id = DEV_KEY_INFO["id"]
+        return DEV_KEY_INFO
     
     key_info = await key_service.validate_key(api_key)
     if not key_info:
@@ -38,4 +50,4 @@ async def require_api_key(
     request.state.rate_limit = key_info["rate_limit"]
     request.state.api_key_id = key_info["id"]
     
-    return key_info
+    return key_info

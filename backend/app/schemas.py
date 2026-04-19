@@ -22,7 +22,10 @@ class ModelStatus(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
-    version: str
+    version: str = "1.0.0"
+    uptime_seconds: Optional[float] = None
+    redis_connected: Optional[bool] = None
+    db_connected: Optional[bool] = None
     models: Optional[Dict[str, ModelStatus]] = None
 
 class TaskStatus(str, Enum):

@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "DEBUG"
     REDIS_URL: str = "redis://localhost:6379/0"
     DB_URL: str = "postgresql+asyncpg://aegis:aegis@localhost:5432/aegisguard"
+    GROQ_API_KEY: str | None = None
     MODEL_CACHE_DIR: str = "./models"
     TEMPLATE_DIR: str = "./app/templates"
     API_KEY_PREFIX: str = "aegis_"
